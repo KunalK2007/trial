@@ -1,0 +1,424 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  STUDENT
+  MENTOR
+  INDUSTRY
+  GOVERNMENT
+  FACULTY
+  ADMIN
+}
+
+enum AccountStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id                    String        @id @default(uuid())
+  firebaseUid           String?       @unique
+  email                 String        @unique
+  passwordHash          String?
+  role                  Role
+  status                AccountStatus @default(PENDING)
+  isEmailVerified       Boolean       @default(false)
+  emailVerificationToken String?
+  refreshToken          String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  studentProfile        StudentProfile?
+  mentorProfile         MentorProfile?
+  industryProfile       IndustryProfile?
+  governmentProfile     GovernmentProfile?
+  facultyProfile        FacultyProfile?
+  
+  postedProblems        Problem[]      @relation("PostedProblems")
+  proposedApplications  Application[]  @relation("ProposedApplications")
+  mentoredProjects      Project[]      @relation("MentoredProjects")
+  notifications         Notification[]
+  sentMessages          Message[]
+  uploadedFiles         FileAttachment[]
+  evaluations           Evaluation[]
+  demoDaysManaged       DemoDayEvent[]
+  certificates          Certificate[]
+  pointsLogs            PointsLog[]
+  points                Int            @default(0)
+  badges                String[]
+  preferredLanguage     String         @default("en")
+
+  creditRules           CreditRule[]
+  creditAwards          CreditAward[]
+  digilockerAudits      DigilockerAudit[]
+  incubationConnections IncubationConnection[]
+  inclusionProfile      StudentInclusionProfile?
+}
+
+model StudentProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institution String
+  department  String
+  year        String
+  skills      String[]
+  resumeLink  String?
+  abcId       String?
+  abcIdVerified Boolean @default(false)
+  digilockerStatus String @default("NOT_CONNECTED")
+}
+
+model MentorProfile {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expertiseAreas String[]
+  organization   String
+  availability   String
+}
+
+model IndustryProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName     String
+  industrySector  String
+  isVerifiedBadge Boolean  @default(false)
+  isIncubationPartner Boolean @default(false)
+}
+
+model GovernmentProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  department      String
+  level           String   @default("STATE_CENTRAL")
+  region          String?
+  isVerifiedBadge Boolean  @default(false)
+}
+
+model FacultyProfile {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  institution String
+  department  String
+}
+
+enum ParticipationType {
+  INDIVIDUAL
+  TEAM
+  CROSS_INSTITUTION
+}
+
+enum ProblemStatus {
+  OPEN
+  CLOSED
+}
+
+model Problem {
+  id                String            @id @default(uuid())
+  title             String
+  description       String
+  domain            String
+  difficulty        String
+  requiredSkills    String[]
+  sdgTags           String[]
+  attachments       String[]
+  deadline          DateTime
+  participationType ParticipationType
+  posterId          String
+  poster            User              @relation("PostedProblems", fields: [posterId], references: [id])
+  status            ProblemStatus     @default(OPEN)
+  verifiedBadge     Boolean           @default(false)
+  fundingAmount     Int?
+  creditCategory    String?
+  creditValue       Int?
+  isCsrEligible     Boolean           @default(false)
+  csrCategory       String?
+  csrBudget         Int?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  applications      Application[]
+  projects          Project[]
+  governmentSchemes GovernmentScheme[]
+  nationalPrograms  NationalProgram[]
+}
+
+model GovernmentScheme {
+  id       String    @id @default(uuid())
+  name     String    @unique
+  problems Problem[]
+}
+
+model NationalProgram {
+  id       String    @id @default(uuid())
+  name     String    @unique
+  problems Problem[]
+  projects Project[]
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Application {
+  id          String            @id @default(uuid())
+  problemId   String
+  problem     Problem           @relation(fields: [problemId], references: [id])
+  proposerId  String
+  proposer    User              @relation("ProposedApplications", fields: [proposerId], references: [id])
+  teamMembers String[]
+  proposal    String
+  matchScore  Float             @default(0.0)
+  status      ApplicationStatus @default(PENDING)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  project     Project?
+}
+
+enum ProjectStatus {
+  ACTIVE
+  COMPLETED
+}
+
+model Project {
+  id            String        @id @default(uuid())
+  problemId     String
+  problem       Problem       @relation(fields: [problemId], references: [id])
+  applicationId String        @unique
+  application   Application   @relation(fields: [applicationId], references: [id])
+  mentorId      String?
+  mentor        User?         @relation("MentoredProjects", fields: [mentorId], references: [id])
+  status        ProjectStatus @default(ACTIVE)
+  githubRepoUrl String?
+  lastActivityAt DateTime     @default(now())
+  
+  // Part 5 Fields
+  isReadyForEvaluation Boolean @default(false)
+  finalReportText      String?
+  similarityScore      Float?
+  demoVideoUrl         String?
+  isShowcased          Boolean @default(false)
+  upvotes              Int     @default(0)
+  demoDayEventId       String?
+  demoDayEvent         DemoDayEvent? @relation(fields: [demoDayEventId], references: [id])
+  sihChecklist         Json?
+
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  messages       Message[]
+  kanbanTasks    KanbanTask[]
+  milestones     Milestone[]
+  fileAttachments FileAttachment[]
+  evaluations    Evaluation[]
+  impactRecords  ImpactRecord[]
+  certificates   Certificate[]
+  creditAwards   CreditAward[]
+  nationalPrograms NationalProgram[]
+  incubationConnections IncubationConnection[]
+}
+
+model Evaluation {
+  id                 String   @id @default(uuid())
+  projectId          String
+  project            Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  evaluatorId        String
+  evaluator          User     @relation(fields: [evaluatorId], references: [id])
+  innovationScore    Int
+  technicalScore     Int
+  applicabilityScore Int
+  feedback           String
+  createdAt          DateTime @default(now())
+}
+
+enum AdoptionStatus {
+  YES
+  NO
+  PARTIALLY
+}
+
+model ImpactRecord {
+  id                String         @id @default(uuid())
+  projectId         String
+  project           Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  isAdopted         AdoptionStatus
+  impactDescription String
+  estimatedValue    String?
+  createdAt         DateTime       @default(now())
+}
+
+model DemoDayEvent {
+  id            String    @id @default(uuid())
+  title         String
+  date          DateTime
+  coordinatorId String
+  coordinator   User      @relation(fields: [coordinatorId], references: [id])
+  projects      Project[]
+  createdAt     DateTime  @default(now())
+}
+
+model Message {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  senderId    String
+  sender      User     @relation(fields: [senderId], references: [id])
+  content     String
+  fileUrl     String?
+  createdAt   DateTime @default(now())
+}
+
+model Certificate {
+  id               String   @id @default(uuid())
+  projectId        String
+  project          Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId           String
+  user             User     @relation(fields: [userId], references: [id])
+  verificationHash String   @unique
+  digilockerStatus String   @default("NOT_PUSHED")
+  issuedAt         DateTime @default(now())
+}
+
+model PointsLog {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  action      String
+  pointsEarned Int
+  createdAt   DateTime @default(now())
+}
+
+enum KanbanStatus {
+  TODO
+  IN_PROGRESS
+  REVIEW
+  DONE
+}
+
+model KanbanTask {
+  id          String       @id @default(uuid())
+  projectId   String
+  project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  status      KanbanStatus @default(TODO)
+  assignedTo  String?      // Optional user email/id
+  dueDate     DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Milestone {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title       String
+  targetDate  DateTime
+  isCompleted Boolean  @default(false)
+  evidenceUrl String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model FileAttachment {
+  id          String   @id @default(uuid())
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  uploaderId  String
+  uploader    User     @relation(fields: [uploaderId], references: [id])
+  fileName    String
+  fileUrl     String
+  createdAt   DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model CreditRule {
+  id                 String   @id @default(uuid())
+  coordinatorId      String
+  coordinator        User     @relation(fields: [coordinatorId], references: [id])
+  institution        String
+  category           String
+  value              Int
+  qualifyingCriteria String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model CreditAward {
+  id           String   @id @default(uuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId    String
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  category     String
+  value        Int
+  academicYear String
+  semester     String
+  abcSyncStatus String  @default("PENDING")
+  awardedAt    DateTime @default(now())
+}
+
+model DigilockerAudit {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  action    String
+  status    String
+  createdAt DateTime @default(now())
+}
+
+model Institution {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  tier      String   @default("Tier 1")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model IncubationConnection {
+  id          String   @id @default(uuid())
+  incubatorId String
+  incubator   User     @relation(fields: [incubatorId], references: [id])
+  projectId   String
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status      String   @default("PENDING") // PENDING, ACCEPTED, REJECTED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model StudentInclusionProfile {
+  id              String   @id @default(uuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gender          String   @default("PREFER_NOT_TO_SAY")
+  ruralBackground String   @default("PREFER_NOT_TO_SAY")
+  category        String   @default("PREFER_NOT_TO_SAY")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
