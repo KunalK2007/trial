@@ -12,6 +12,8 @@ interface Problem {
   verifiedBadge: boolean;
   status: string;
   deadline: string;
+  poster?: { role: string };
+  governmentSchemes?: any[];
 }
 
 const ProblemsList: React.FC = () => {
@@ -133,9 +135,9 @@ const ProblemsList: React.FC = () => {
                   <p>{t('problems.deadline')}: {new Date(problem.deadline).toLocaleDateString()}</p>
                   <p>{t('problems.status')}: {problem.status}</p>
                 </div>
-                {activeTab === 'government' && problem.governmentSchemes?.length > 0 && (
+                {activeTab === 'government' && (problem.governmentSchemes?.length ?? 0) > 0 && (
                   <div className="mt-4 flex flex-wrap gap-1">
-                    {problem.governmentSchemes.map(sch => (
+                    {problem.governmentSchemes?.map((sch: any) => (
                       <span key={sch.id} className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
                         {sch.name}
                       </span>

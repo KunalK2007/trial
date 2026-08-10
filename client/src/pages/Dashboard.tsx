@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import MyCredits from '../components/MyCredits';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import PostProblemModal from '../components/PostProblemModal';
@@ -9,7 +9,6 @@ import PostProblemModal from '../components/PostProblemModal';
 const Dashboard: React.FC = () => {
   const { user } = useAuth();
   const location = useLocation();
-  const navigate = useNavigate();
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<'overview' | 'credits' | 'certificates'>('overview');
   const [abcId, setAbcId] = useState('');

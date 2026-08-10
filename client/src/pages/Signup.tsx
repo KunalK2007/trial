@@ -20,7 +20,7 @@ const Signup: React.FC = () => {
   const [companyName, setCompanyName] = useState('');
   const [industrySector, setIndustrySector] = useState('');
   const [isIncubationPartner, setIsIncubationPartner] = useState(false);
-  const [error, setError] = useState('');
+  const [, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { syncUser } = useAuth();

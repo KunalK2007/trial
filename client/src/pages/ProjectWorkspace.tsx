@@ -7,6 +7,7 @@ import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import type { DropResult } from '@hello-pangea/dnd';
 import { useTranslation } from 'react-i18next';
 import TranslateBlock from '../components/TranslateBlock';
+import toast from 'react-hot-toast';
 
 
 const ProjectWorkspace: React.FC = () => {
