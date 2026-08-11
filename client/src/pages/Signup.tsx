@@ -49,7 +49,7 @@ const Signup: React.FC = () => {
       }
 
       await axios.post(
-        `${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/auth/register`,
+        `${import.meta.env.VITE_API_URL || 'http://localhost:5000/api'}/auth/sync`,
         { role, profile: profilePayload },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -89,7 +89,7 @@ const Signup: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
+                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                 />
               </div>
             </div>
@@ -102,7 +102,7 @@ const Signup: React.FC = () => {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
+                  className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                 />
               </div>
             </div>
@@ -112,7 +112,7 @@ const Signup: React.FC = () => {
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm rounded-md"
+                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm rounded-md text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
               >
                 <option value="STUDENT">{t('auth.student')}</option>
                 <option value="MENTOR">{t('auth.mentor')}</option>
@@ -131,7 +131,7 @@ const Signup: React.FC = () => {
                     required
                     value={institution}
                     onChange={(e) => setInstitution(e.target.value)}
-                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
+                    className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                     placeholder="e.g. Govt Engineering College"
                   />
                 </div>
@@ -144,7 +144,7 @@ const Signup: React.FC = () => {
                 <select
                   value={institutionTier}
                   onChange={(e) => setInstitutionTier(e.target.value)}
-                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm rounded-md"
+                  className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm rounded-md text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                 >
                   <option value="Tier 1">Tier 1</option>
                   <option value="Tier 2">Tier 2</option>
@@ -163,7 +163,7 @@ const Signup: React.FC = () => {
                       required
                       value={department}
                       onChange={(e) => setDepartment(e.target.value)}
-                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
+                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                       placeholder="e.g. Ministry of Education"
                     />
                   </div>
@@ -173,7 +173,7 @@ const Signup: React.FC = () => {
                   <select
                     value={govLevel}
                     onChange={(e) => setGovLevel(e.target.value)}
-                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm rounded-md"
+                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm rounded-md text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                   >
                     <option value="STATE_CENTRAL">State / Central</option>
                     <option value="LOCAL_BODY">Local Body (Panchayat / Municipal)</option>
@@ -188,7 +188,7 @@ const Signup: React.FC = () => {
                         required
                         value={region}
                         onChange={(e) => setRegion(e.target.value)}
-                        className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
+                        className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                         placeholder="e.g. Pune District"
                       />
                     </div>
@@ -207,7 +207,7 @@ const Signup: React.FC = () => {
                       required
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
+                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                       placeholder="e.g. TechCorp Inc."
                     />
                   </div>
@@ -220,7 +220,7 @@ const Signup: React.FC = () => {
                       required
                       value={industrySector}
                       onChange={(e) => setIndustrySector(e.target.value)}
-                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm"
+                      className="appearance-none block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-purple-500 focus:border-purple-500 sm:text-sm text-gray-900 dark:bg-gray-800 dark:text-white dark:border-gray-600"
                       placeholder="e.g. IT / Software"
                     />
                   </div>

@@ -11,25 +11,41 @@ A platform that bridges academia, industry, and government through problem-based
 5. **Outcome Evaluation:** Structured evaluations by mentors and partners, plus originality checks.
 6. **Innovation Showcase:** A public gallery of high-quality completed projects.
 
-## Tech Stack
-- **Frontend:** React (Vite) + TypeScript + Tailwind CSS
-- **Backend:** Node.js + Express (REST API) with TypeScript
-- **Database:** PostgreSQL accessed via Prisma ORM
-- **Authentication:** JWT with Role-Based Access Control
+## Architecture Overview
+- **Frontend**: React (Vite), Tailwind CSS, React Router, Context API
+- **Backend**: Node.js, Express, Socket.io
+- **Database**: PostgreSQL with Prisma ORM
+- **Authentication**: Hybrid Architecture (Firebase + PostgreSQL)
+  - **Firebase Auth** handles credential security (passwords) and issues JWT tokens.
+  - **PostgreSQL** stores custom user profiles, roles, and relationships.
+  - **The Bridge**: The frontend logs into Firebase, gets a token, and calls the backend `/api/auth/sync` route to register or fetch the user's Postgres profile.
 - **Real-time:** Socket.io for live chat and notifications
 - **Project Structure:** Monorepo with `/client` and `/server`
 
 ## Getting Started for Contributors
 
-Follow these steps to set up the project locally:
+### Prerequisites
+- Node.js (v18+)
+- PostgreSQL (v14+)
+- **Firebase Project** (Required for authentication)
 
-### 1. Clone the Repository
+### 1. Setup Firebase Authentication
+1. Go to the [Firebase Console](https://console.firebase.google.com/) and click **"Add Project"**.
+2. Once the project is created, navigate to **Authentication** in the left sidebar and click **"Get Started"**.
+3. Under the **Sign-in method** tab, enable **Email/Password**.
+4. Go to **Project Settings** (the gear icon at the top left) -> **General**.
+5. Scroll down to "Your apps" and add a **Web App** (the `</>` icon). Register it.
+6. Copy the Firebase config object provided — you will need the `apiKey`, `authDomain`, `projectId`, etc. for your frontend `.env` file.
+7. Next, go to the **Service Accounts** tab in Project Settings.
+8. Click **"Generate new private key"**. This will download a `.json` file containing your Admin credentials. You will need this for your backend `.env` file.
+
+### 2. Clone the Repository
 ```bash
 git clone https://github.com/KunalK2007/synergybridge.git
 cd synergybridge
 ```
 
-### 2. Environment Variables
+### 3. Environment Variables
 The project uses environment variables in both the `client` and `server` directories.
 Copy the `.env.example` templates to create your local `.env` files:
 
